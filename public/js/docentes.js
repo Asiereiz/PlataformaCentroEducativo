@@ -115,6 +115,10 @@ async function refrescarDocentes() {
 async function altaDoc(event) {
   event.preventDefault();
 
+  if (!confirm("¿Seguro que quieres registrar este docente?")) {
+    return;
+  }
+
   try {
     await enviarDocente(
       "/api/docentes",
@@ -135,6 +139,10 @@ async function modDoc(event) {
   const idMod = document.getElementById("id_mod_doc").value;
   if (!idMod) {
     alert("Selecciona primero un docente.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres modificar este docente?")) {
     return;
   }
 

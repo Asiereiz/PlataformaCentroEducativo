@@ -486,6 +486,7 @@ body.oscuro #lista_cursos article,
 body.oscuro #resultados_busqueda article,
 body.oscuro #historial_cursos article,
 body.oscuro #detalles_busqueda article,
+body.oscuro #lista_aulas article,
 body.oscuro #lista_docentes article {
     background-color: #62618a;
     color: #efebff;
@@ -540,6 +541,7 @@ body.contraste #quienessomos > h3{
 #resultados_busqueda,
 #historial_cursos,
 #detalles_busqueda,
+#lista_aulas,
 #lista_docentes{
     margin-top: 20px;
     display: grid;
@@ -551,6 +553,7 @@ body.contraste #quienessomos > h3{
 #resultados_busqueda article,
 #historial_cursos article,
 #detalles_busqueda article,
+#lista_aulas article,
 #lista_docentes article{
     box-sizing: border-box;
     padding: 16px;
@@ -576,6 +579,7 @@ body.oscuro #ver_mis_matriculas article{
 #resultados_busqueda article h4,
 #historial_cursos article h4,
 #detalles_busqueda article h4,
+#lista_aulas article h4,
 #lista_docentes article h4{
     margin-top: 0;
 }
@@ -584,6 +588,7 @@ body.oscuro #ver_mis_matriculas article{
 #resultados_busqueda article .imagen-tarjeta,
 #historial_cursos article .imagen-tarjeta,
 #detalles_busqueda article .imagen-tarjeta,
+#lista_aulas article .imagen-tarjeta,
 #lista_docentes article .imagen-tarjeta{
     display: block;
     width: 100%;
@@ -902,7 +907,7 @@ body.contraste .footer-contacto-tarjetas a{
     }
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 1024px) {
 
     #portal{
         padding: 136px 24px 48px;
@@ -1018,7 +1023,7 @@ body.contraste .footer-contacto-tarjetas a{
 
     .gestion{
         display: grid;
-        grid-template-columns: auto auto;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: auto auto;
         gap: 54px;
         align-items: stretch;
@@ -1226,7 +1231,7 @@ body.large #portal a.acceso small{
     font-size: 1rem;
 }
 
-@media (min-width: 600px){
+@media (min-width: 768px){
     #portal #accesos{
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1236,7 +1241,7 @@ body.large #portal a.acceso small{
     }
 }
 
-@media (min-width: 1025px){
+@media (min-width: 1024px){
     #portal #accesos{
         grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     }
@@ -1393,7 +1398,7 @@ body.contraste #portal #instalaciones figcaption{
     color: #ffffff;
 }
 
-@media (min-width: 600px){
+@media (min-width: 768px){
     #portal #instalaciones{
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1430,7 +1435,7 @@ body.contraste #portal #instalaciones figcaption{
     }
 }
 
-@media (min-width: 1025px){
+@media (min-width: 1024px){
     #portal #instalaciones{
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1455,21 +1460,41 @@ header h1 .titulo{
     margin: 8px auto 20px;
 }
 
+#lista_cursos,
+#resultados_busqueda,
+#historial_cursos,
+#detalles_busqueda,
+#lista_aulas,
 #lista_docentes{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
 }
 
+#lista_cursos article,
+#resultados_busqueda article,
+#historial_cursos article,
+#detalles_busqueda article,
+#lista_aulas article,
 #lista_docentes article{
     overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px){
+    #lista_cursos,
+    #resultados_busqueda,
+    #historial_cursos,
+    #detalles_busqueda,
+    #lista_aulas,
     #lista_docentes{
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 1025px){
+@media (min-width: 1024px){
+    #lista_cursos,
+    #resultados_busqueda,
+    #historial_cursos,
+    #detalles_busqueda,
+    #lista_aulas,
     #lista_docentes{
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }

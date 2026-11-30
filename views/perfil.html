@@ -24,6 +24,7 @@
                     <li class="sesionAdmin" hidden><a href="admin/g-cursos.html">Panel de administración</a></li>
                     <li><a href="cursos.html">Cursos</a></li>
                     <li><a href="docentes.html">Docentes</a></li>
+                    <li><a href="aulas.html">Aulas</a></li>
                     <li><a href="mis_matriculas.html">Mis matrículas</a></li>
                     <li><a href="perfil.html">Perfil</a></li>
                     <li><a href="accesibilidad.html">Accesibilidad</a></li>
@@ -51,14 +52,16 @@
                     <h3>Editar información</h3>
                     <div id="editarPerfil">
                         <form id="editProfile">
-                            <label for="nombre_editar">Nombre completo:</label>
-                            <input type="text" id="nombre_editar" name="nombre" placeholder="Nuevo nombre y apellidos">
-                            <label for="correo">Correo:</label>
-                            <input type="email" id="correo_editar" name="correo" placeholder="Nuevo correo">
-                            <label for="contraseña">Contraseña:</label>
-                            <input type="password" id="contraseña_editar" name="contraseña" placeholder="Nueva contraseña">
-                            <label for="confirmarContraseña">Confirmar contraseña:</label>
-                            <input type="password" id="confirmarContraseña_editar" name="confirmarContraseña" placeholder="Confirmar nueva contraseña">
+                            <label for="nombre_editar">Nombre:</label>
+                            <input type="text" id="nombre_editar" name="nombre" required placeholder="Tu nombre">
+                            <label for="apellidos_editar">Apellidos:</label>
+                            <input type="text" id="apellidos_editar" name="apellidos" required placeholder="Tus apellidos">
+                            <label for="telefono_editar">Teléfono:</label>
+                            <input type="tel" id="telefono_editar" name="telefono" pattern="[0-9]{9}" title="Introduce un teléfono de 9 dígitos" placeholder="Tu teléfono">
+                            <label for="contraseña_editar">Nueva contraseña:</label>
+                            <input type="password" id="contraseña_editar" name="contraseña" minlength="8" autocomplete="new-password" placeholder="Déjala vacía para no cambiarla">
+                            <label for="confirmarContraseña_editar">Confirmar nueva contraseña:</label>
+                            <input type="password" id="confirmarContraseña_editar" name="confirmarContraseña" minlength="8" autocomplete="new-password" placeholder="Confirma la nueva contraseña">
                             <button type="submit">Guardar cambios</button>
                         </form>
                     </div>

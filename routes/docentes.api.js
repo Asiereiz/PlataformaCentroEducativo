@@ -69,6 +69,15 @@ router.put("/:id", subirFoto("foto", "docentes"), async (req, res) => {
       return res.status(400).json({ error: "Ya existe un docente con ese correo" });
     }
 
+    if (
+      Number(existente.activo) === 1 &&
+      Number(req.body.activo) === 0 &&
+      (await db.contarCursosActivosDeDocente(id)) > 0
+    ) {
+      borrarSubida(nueva);
+      return res.status(400).json({ error: "No se puede desactivar el docente porque tiene cursos asociados. Reasigna o elimina sus cursos antes de desactivarlo" });
+    }
+
     await db.modificarDocente(id, {
       ...datosDocente(req.body),
       foto: nueva || existente.foto
@@ -100,6 +109,9 @@ router.patch("/:id", async (req, res) => {
     const existente = await db.obtenerDocente(id);
     if (!existente) {
       return res.status(404).json({ error: "Docente no encontrado" });
+    }
+    if ((await db.contarCursosActivosDeDocente(id)) > 0) {
+      return res.status(400).json({ error: "No se puede eliminar el docente porque tiene cursos asociados. Reasigna o elimina sus cursos antes de eliminarlo" });
     }
 
     await db.desactivarDocente(id);

@@ -55,6 +55,10 @@ function datosMatriculaFormulario(sufijo) {
 async function altaMat(event) {
   event.preventDefault();
 
+  if (!confirm("¿Seguro que quieres registrar esta matrícula?")) {
+    return;
+  }
+
   try {
     await peticionApi("/api/matriculas", "POST", datosMatriculaFormulario("alta_mat"));
     updateSelect();
@@ -71,6 +75,10 @@ async function modMat(event) {
   const idMod = document.getElementById("id_mod_mat").value;
   if (!idMod) {
     alert("Selecciona primero una matrícula.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres modificar esta matrícula?")) {
     return;
   }
 
@@ -277,6 +285,10 @@ async function cancelarMatriculas(event){
   const seleccion = document.getElementById("cancelarmat_select").value;
   if (!seleccion) {
     alert("Selecciona una matrícula.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres cancelar esta matrícula?")) {
     return;
   }
 

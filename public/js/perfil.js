@@ -9,6 +9,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+const PREFIJO_DATOS_PERFIL = "perfil_usuario_";
+
+function leerDatosPerfil(idUsuario) {
+  try {
+    const guardados = localStorage.getItem(PREFIJO_DATOS_PERFIL + idUsuario);
+    return guardados ? JSON.parse(guardados) : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function guardarDatosPerfil(idUsuario, datos) {
+  try {
+    localStorage.setItem(PREFIJO_DATOS_PERFIL + idUsuario, JSON.stringify(datos));
+  } catch (error) {
+    console.error("No se pudieron guardar los datos del perfil.", error);
+  }
+}
+
+function unirNombre(nombre, apellidos) {
+  return [nombre, apellidos].filter(texto => texto).join(" ");
+}
+
+function separarNombre(usuario) {
+  const guardados = leerDatosPerfil(usuario.id_usuario);
+  if (unirNombre(guardados.nombre, guardados.apellidos) === usuario.nombre) {
+    return { nombre: guardados.nombre || "", apellidos: guardados.apellidos || "" };
+  }
+
+  const partes = String(usuario.nombre).trim().split(/\s+/);
+  return { nombre: partes[0], apellidos: partes.slice(1).join(" ") };
+}
+
 function obtenerUsuarioActual() {
   const idUsuario = sessionStorage.getItem("idUsuario");
   if (!idUsuario) {
@@ -34,9 +67,14 @@ async function mostrarPerfil() {
     return;
   }
 
+  const { nombre, apellidos } = separarNombre(usuario);
+  const telefono = leerDatosPerfil(usuario.id_usuario).telefono || "";
+
   const detalles = [
-    `Nombre: ${usuario.nombre}`,
+    `Nombre: ${nombre}`,
+    `Apellidos: ${apellidos || "No indicados"}`,
     `Correo: ${usuario.email}`,
+    `Teléfono: ${telefono || "No indicado"}`,
     `Fecha de registro: ${String(usuario.fecha_registro || "").slice(0, 10) || "No disponible"}`
   ];
 
@@ -45,6 +83,10 @@ async function mostrarPerfil() {
     parrafo.textContent = detalle;
     tarjeta.appendChild(parrafo);
   });
+
+  document.getElementById("nombre_editar").value = nombre;
+  document.getElementById("apellidos_editar").value = apellidos;
+  document.getElementById("telefono_editar").value = telefono;
 }
 
 async function editarPerfil(event) {
@@ -63,12 +105,20 @@ async function editarPerfil(event) {
     return;
   }
 
+  if (!confirm("¿Seguro que quieres modificar tu perfil?")) {
+    return;
+  }
+
+  const nombre = document.getElementById("nombre_editar").value.trim();
+  const apellidos = document.getElementById("apellidos_editar").value.trim();
+  const telefono = document.getElementById("telefono_editar").value.trim();
+
   try {
     const usuarioActual = await obtenerUsuarioActual();
 
     const cambios = {
-      nombre: obtenerValor("nombre_editar", usuarioActual.nombre),
-      email: obtenerValor("correo_editar", usuarioActual.email)
+      nombre: unirNombre(nombre, apellidos),
+      email: usuarioActual.email
     };
     if (nuevaContraseña) {
       cambios.password = nuevaContraseña;
@@ -76,8 +126,8 @@ async function editarPerfil(event) {
 
     await peticionApi(`/api/usuarios/${encodeURIComponent(usuarioActual.id_usuario)}`, "PUT", cambios);
 
+    guardarDatosPerfil(usuarioActual.id_usuario, { nombre, apellidos, telefono });
     sessionStorage.setItem("usuarioActual", cambios.nombre);
-    sessionStorage.setItem("correoActual", cambios.email.toLowerCase());
     formulario.reset();
     await mostrarPerfil();
     alert("Perfil actualizado correctamente.");
@@ -86,6 +136,3 @@ async function editarPerfil(event) {
     alert(`No se pudo actualizar el perfil: ${error.message}`);
   }
 }
-
-const obtenerValor = (id, valorActual) =>
-  document.getElementById(id).value.trim() || valorActual;

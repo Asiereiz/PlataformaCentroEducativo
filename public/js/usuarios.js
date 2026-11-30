@@ -31,6 +31,7 @@ function datosUsuarioFormulario(sufijo) {
   const datos = {
     nombre: document.getElementById(`nombre_${sufijo}_user`).value.trim(),
     email: document.getElementById(`correo_${sufijo}_user`).value.trim(),
+    rol: document.getElementById(`rol_${sufijo}_user`).value,
     activo: document.getElementById(`estado_${sufijo}_user`).value
   };
 
@@ -50,6 +51,10 @@ async function refrescarUsuarios() {
 async function altaUser(event) {
   event.preventDefault();
 
+  if (!confirm("¿Seguro que quieres registrar este usuario?")) {
+    return;
+  }
+
   try {
     await peticionApi("/api/usuarios", "POST", datosUsuarioFormulario("alta"));
     await refrescarUsuarios();
@@ -66,6 +71,15 @@ async function modUser(event) {
   const idMod = document.getElementById("id_mod_user").value;
   if (!idMod) {
     alert("Selecciona primero un usuario.");
+    return;
+  }
+
+  if (idMod === sessionStorage.getItem("idUsuario") && document.getElementById("rol_mod_user").value !== "admin") {
+    alert("No puedes quitarte a ti mismo el rol de administrador.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres modificar este usuario?")) {
     return;
   }
 
@@ -96,6 +110,7 @@ async function rellenarUser() {
   document.getElementById("nombre_mod_user").value = usuario.nombre;
   document.getElementById("correo_mod_user").value = usuario.email;
   document.getElementById("contraseña_mod_user").value = "";
+  document.getElementById("rol_mod_user").value = usuario.rol;
   document.getElementById("estado_mod_user").value = String(Number(usuario.activo));
 }
 

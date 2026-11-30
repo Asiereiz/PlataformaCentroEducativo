@@ -50,14 +50,14 @@ function datosCursoFormulario(sufijo, inputFoto) {
   datos.append("nombre", document.getElementById(`nombre_${sufijo}`).value.trim());
   datos.append("descripcion", document.getElementById(`descripcion_${sufijo}`).value.trim());
   datos.append("docente", document.getElementById(`docente_${sufijo}`).value);
-  datos.append("aula", document.getElementById(`aula_${sufijo}`).value);
+  datos.append("aula", document.getElementById(`aula_${sufijo}`).value.trim());
   datos.append("fecha_inicio", document.getElementById(`fecha_inicio_${sufijo}`).value);
   datos.append("fecha_fin", document.getElementById(`fecha_finalizacion_${sufijo}`).value);
   datos.append("horario", document.getElementById(`horario_${sufijo}`).value.trim());
   datos.append("max_plazas", document.getElementById(`max_plazas_${sufijo}`).value);
   datos.append("estado", document.getElementById(`estado_${sufijo}`).value);
-  if (inputFoto.files[0]) {
-    datos.append("foto", inputFoto.files[0]);   // el archivo tal cual, sin convertirlo
+  if (inputFoto && inputFoto.files[0]) {
+    datos.append("foto", inputFoto.files[0]);
   }
   return datos;
 }
@@ -65,11 +65,12 @@ function datosCursoFormulario(sufijo, inputFoto) {
 async function enviarCurso(url, metodo, cuerpo) {
   const opciones = { method: metodo };
   if (cuerpo instanceof FormData) {
-    opciones.body = cuerpo;                      // sin Content-Type: el navegador lo pone solo
+    opciones.body = cuerpo;
   } else {
     opciones.headers = { "Content-Type": "application/json" };
-    opciones.body = JSON.stringify(cuerpo);      // para el PATCH de desactivar
+    opciones.body = JSON.stringify(cuerpo);
   }
+
   const respuesta = await fetch(url, opciones);
   const resultado = await respuesta.json();
   if (!respuesta.ok) {
@@ -86,6 +87,10 @@ async function refrescarCursos() {
 async function altaCurso(event) {
   event.preventDefault();
 
+  if (!confirm("¿Seguro que quieres registrar este curso?")) {
+    return;
+  }
+
   try {
     await enviarCurso(
       "/api/cursos",
@@ -100,12 +105,17 @@ async function altaCurso(event) {
   }
 }
 
-async function modCurso(event) {
+
+async function modCurso(event){
   event.preventDefault();
 
   const idMod = document.getElementById("id_mod_curso").value;
   if (!idMod) {
     alert("Selecciona primero un curso.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres modificar este curso?")) {
     return;
   }
 
@@ -216,6 +226,37 @@ async function infoCurso(event){
   `;
 }
 
+function agregarBotonMatricula(tarjeta, curso) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.textContent = "Matricularme";
+  boton.addEventListener("click", () => matricularseEnCurso(curso));
+  tarjeta.appendChild(boton);
+}
+
+async function matricularseEnCurso(curso) {
+  const idUsuario = sessionStorage.getItem("idUsuario");
+  if (!idUsuario) {
+    alert("No se encontró el usuario. Cierra sesión y vuelve a iniciar sesión.");
+    return;
+  }
+
+  if (!confirm(`¿Seguro que quieres matricularte en ${curso.nombre}?`)) {
+    return;
+  }
+
+  try {
+    await peticionApi("/api/matriculas", "POST", {
+      id_usuario: Number(idUsuario),
+      id_curso: Number(curso.id)
+    });
+    alert(`Te has matriculado correctamente en ${curso.nombre}.`);
+  } catch (error) {
+    console.error("No se pudo realizar la matrícula.", error);
+    alert(error.message);
+  }
+}
+
 async function mostrarCatalogo() {
   const listado = document.getElementById("lista_cursos");
   if (!listado) {
@@ -262,6 +303,7 @@ async function mostrarCatalogo() {
       tarjeta.appendChild(parrafo);
     });
 
+    agregarBotonMatricula(tarjeta, curso);
     listado.appendChild(tarjeta);
   });
 }
@@ -302,6 +344,7 @@ async function buscarCursos() {
     descripcion.textContent = `Descripción: ${curso.descripcion || ""}`;
     tarjeta.appendChild(descripcion);
 
+    agregarBotonMatricula(tarjeta, curso);
     listado.appendChild(tarjeta);
   });
 }
@@ -349,6 +392,7 @@ async function mostrarDetallesCurso() {
         tarjeta.appendChild(parrafo);
       });
 
+      agregarBotonMatricula(tarjeta, curso);
       listado.appendChild(tarjeta);
     });
   } else {
@@ -406,4 +450,4 @@ async function mostrarHistorial() {
     listado.textContent = "No hay cursos en el historial.";
     return;
   }
-}
+}

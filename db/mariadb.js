@@ -139,6 +139,14 @@ async function contarCursosActivosEnAula(id) {
   return Number(filas[0].total);
 }
 
+async function contarCursosActivosDeDocente(id) {
+  const filas = await query(
+    "SELECT COUNT(*) AS total FROM cursos WHERE id_docente = ? AND estado = 'activo'",
+    [id]
+  );
+  return Number(filas[0].total);
+}
+
 async function obtenerDocentePorEmail(email) {
   const filas = await query("SELECT * FROM docentes WHERE email = ?", [email]);
   return filas[0];
@@ -177,9 +185,14 @@ async function obtenerUsuario(id) {
 
 function modificarUsuario(id, usuario) {
   return query(
-    "UPDATE usuarios SET nombre = ?, email = ?, activo = COALESCE(?, activo) WHERE id_usuario = ?",
-    [usuario.nombre, usuario.email, usuario.activo ?? null, id]
+    "UPDATE usuarios SET nombre = ?, email = ?, rol = COALESCE(?, rol), activo = COALESCE(?, activo) WHERE id_usuario = ?",
+    [usuario.nombre, usuario.email, usuario.rol ?? null, usuario.activo ?? null, id]
   );
+}
+
+async function contarAdministradoresActivos() {
+  const filas = await query("SELECT COUNT(*) AS total FROM usuarios WHERE rol = 'admin' AND activo = 1");
+  return Number(filas[0].total);
 }
 
 function desactivarUsuario(id) {
@@ -241,7 +254,11 @@ async function existeMatriculaActiva(idUsuario, idCurso, excluirId = 0) {
 async function altaMatricula(matricula) {
   const resultado = await query(
     `INSERT INTO matriculas (id_usuario, id_curso, fecha_matricula, estado)
-     VALUES (?, ?, COALESCE(?, NOW()), ?)`,
+     VALUES (?, ?, COALESCE(?, NOW()), ?)
+     ON DUPLICATE KEY UPDATE
+       id_matricula = LAST_INSERT_ID(id_matricula),
+       fecha_matricula = VALUES(fecha_matricula),
+       estado = VALUES(estado)`,
     [matricula.id_usuario, matricula.id_curso, matricula.fecha_matricula, matricula.estado]
   );
   return Number(resultado.insertId);
@@ -264,10 +281,11 @@ export {
   query,
   listarCursos, obtenerCurso, altaCurso, modificarCurso, desactivarCurso,
   listarDocentes, obtenerDocente, altaDocente, modificarDocente, desactivarDocente,
-  obtenerDocentePorEmail,
+  obtenerDocentePorEmail, contarCursosActivosDeDocente,
   listarAulas, obtenerAula, altaAula, modificarAula, desactivarAula, contarCursosActivosEnAula,
   obtenerUsuarioPorEmail, altaUsuario,
   listarUsuarios, obtenerUsuario, modificarUsuario, desactivarUsuario, actualizarPassword,
+  contarAdministradoresActivos,
   listarMatriculas, obtenerMatricula, contarMatriculasActivas, existeMatriculaActiva,
   altaMatricula, modificarMatricula, cancelarMatricula
 };

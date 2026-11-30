@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
+    mostrarAulas();
+
     const btnAltaAula = document.getElementById("alta_aula");
     if(btnAltaAula){
         btnAltaAula.addEventListener("submit", altaAula);
@@ -27,6 +29,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+async function mostrarAulas() {
+  const listado = document.getElementById("lista_aulas");
+  if (!listado) {
+    return;
+  }
+
+  listado.innerHTML = "";
+
+  let aulas;
+  try {
+    aulas = (await obtenerAulasApi()).filter(aula => aula.estado === "activa");
+  } catch (error) {
+    console.error("No se pudieron cargar las aulas desde MariaDB.", error);
+    listado.textContent = "No se pudieron cargar las aulas. Comprueba la conexión e inténtalo de nuevo.";
+    return;
+  }
+
+  if (aulas.length === 0) {
+    listado.textContent = "No hay aulas disponibles.";
+    return;
+  }
+
+  aulas.forEach(a => {
+    const tarjeta = document.createElement("article");
+    const nombre = document.createElement("h4");
+    nombre.textContent = a.nombre;
+    tarjeta.appendChild(nombre);
+    listado.appendChild(tarjeta);
+
+    const detalles = [
+      `Edificio: ${a.edificio}`,
+      `Planta: ${a.planta}`,
+      `Capacidad: ${a.capacidad} personas`,
+      `Equipamiento: ${a.equipamiento}`,
+      `Estado: ${a.estado}`
+    ];
+
+    detalles.forEach(detalle => {
+      const parrafo = document.createElement("p");
+      parrafo.textContent = detalle;
+      tarjeta.appendChild(parrafo);
+    });
+  });
+
+}
+
 function datosAulaFormulario(sufijo) {
   return {
     nombre: document.getElementById(`nombre_${sufijo}_aula`).value.trim(),
@@ -47,6 +95,10 @@ async function refrescarAulas() {
 async function altaAula(event) {
   event.preventDefault();
 
+  if (!confirm("¿Seguro que quieres registrar esta aula?")) {
+    return;
+  }
+
   try {
     await peticionApi("/api/aulas", "POST", datosAulaFormulario("alta"));
     await refrescarAulas();
@@ -63,6 +115,10 @@ async function modAula(event){
   const idMod = document.getElementById("id_mod_aula").value;
   if (!idMod) {
     alert("Selecciona primero un aula.");
+    return;
+  }
+
+  if (!confirm("¿Seguro que quieres modificar esta aula?")) {
     return;
   }
 

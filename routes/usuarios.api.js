@@ -20,7 +20,7 @@ router.post("/", async (req, res) => {
       nombre: String(req.body.nombre).trim(),
       email,
       password: String(req.body.password),
-      rol: "alumno",
+      rol: req.body.rol || "alumno",
       activo: leerActivo(req.body.activo)
     });
     return res.status(201).json({ id_usuario });
@@ -115,12 +115,17 @@ router.put("/:id", async (req, res) => {
       return res.status(400).json({ error: "No se puede desactivar a un administrador" });
     }
 
+    const rol = req.body.rol || undefined;
+    if (rol === "alumno" && existente.rol === "admin" && (await db.contarAdministradoresActivos()) <= 1) {
+      return res.status(400).json({ error: "No se puede quitar el rol al único administrador" });
+    }
+
     const otro = await db.obtenerUsuarioPorEmail(email);
     if (otro && otro.id_usuario !== id) {
       return res.status(400).json({ error: "Ya existe un usuario con ese correo" });
     }
 
-    await db.modificarUsuario(id, { nombre: String(req.body.nombre).trim(), email, activo });
+    await db.modificarUsuario(id, { nombre: String(req.body.nombre).trim(), email, rol, activo });
     if (req.body.password) {
       await db.actualizarPassword(id, String(req.body.password));
     }
@@ -183,6 +188,13 @@ function validarActivo(datos) {
   return null;
 }
 
+function validarRol(datos) {
+  if (datos.rol !== undefined && datos.rol !== "" && !["admin", "alumno"].includes(datos.rol)) {
+    return "El rol debe ser admin o alumno";
+  }
+  return null;
+}
+
 function validarPerfil(datos) {
   if (!datos || !String(datos.nombre ?? "").trim() || !String(datos.email ?? "").trim()) {
     return "Faltan datos obligatorios del usuario";
@@ -193,7 +205,7 @@ function validarPerfil(datos) {
   if (datos.password && String(datos.password).length < 8) {
     return "La contraseña debe tener al menos 8 caracteres";
   }
-  return validarActivo(datos);
+  return validarActivo(datos) || validarRol(datos);
 }
 
 function validarRegistro(datos) {
@@ -206,5 +218,5 @@ function validarRegistro(datos) {
   if (String(datos.password).length < 8) {
     return "La contraseña debe tener al menos 8 caracteres";
   }
-  return validarActivo(datos);
+  return validarActivo(datos) || validarRol(datos);
 }
