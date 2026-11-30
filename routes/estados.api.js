@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { query } from "../db/mariadb.js";
+import * as estadosService from "../services/estados.service.js";
 
 const router = Router();
 
@@ -9,7 +9,7 @@ router.get("/estado", (req, res) => {
 
 router.get("/db/estado", async (req, res, next) => {
   try {
-    await query("SELECT 1");
+    await estadosService.comprobarBaseDatos();
     res.json({ ok: true, mensaje: "Conexión con MariaDB establecida." });
   } catch (error) {
     next(error);

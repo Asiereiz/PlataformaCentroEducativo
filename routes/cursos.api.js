@@ -1,5 +1,5 @@
 import { Router } from "express";
-import * as db from "../db/mariadb.js";
+import * as cursosService from "../services/cursos.service.js";
 import { subirFoto, rutaFoto, borrarSubida } from "./imagenes.js";
 
 const router = Router();
@@ -8,7 +8,7 @@ const IMAGEN_PREDETERMINADA = "img/curso-ucm.png";
 
 router.get("/", async (req, res) => {
   try {
-    const cursos = await db.listarCursos();
+    const cursos = await cursosService.listarCursos();
     res.json(cursos);
   } catch (err) {
     console.error("Error en BD:", err);
@@ -26,7 +26,7 @@ router.post("/", subirFoto("foto", "cursos"), async (req, res) => {
   }
 
   try {
-    const id_curso = await db.altaCurso({
+    const id_curso = await cursosService.altaCurso({
       ...datosCurso(req.body),
       imagen: nueva || IMAGEN_PREDETERMINADA
     });
@@ -49,13 +49,13 @@ router.put("/:id", subirFoto("foto", "cursos"), async (req, res) => {
   }
 
   try {
-    const existente = await db.obtenerCurso(id);
+    const existente = await cursosService.obtenerCurso(id);
     if (!existente) {
       borrarSubida(nueva);
       return res.status(404).json({ error: "Curso no encontrado" });
     }
 
-    await db.modificarCurso(id, {
+    await cursosService.modificarCurso(id, {
       ...datosCurso(req.body),
       imagen: nueva || existente.imagen
     });
@@ -80,12 +80,12 @@ router.patch("/:id", async (req, res) => {
   }
 
   try {
-    const existente = await db.obtenerCurso(id);
+    const existente = await cursosService.obtenerCurso(id);
     if (!existente) {
       return res.status(404).json({ error: "Curso no encontrado" });
     }
 
-    await db.desactivarCurso(id);
+    await cursosService.desactivarCurso(id);
     return res.json({ id_curso: id, estado: "inactivo" });
   } catch (err) {
     console.error("Error en BD:", err);

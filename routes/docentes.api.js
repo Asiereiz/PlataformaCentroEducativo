@@ -1,5 +1,5 @@
 import { Router } from "express";
-import * as db from "../db/mariadb.js";
+import * as docentesService from "../services/docentes.service.js";
 import { subirFoto, rutaFoto, borrarSubida } from "./imagenes.js";
 
 const router = Router();
@@ -8,7 +8,7 @@ const IMAGEN_PREDETERMINADA = "img/icono_usuario.png";
 
 router.get("/", async (req, res) => {
   try {
-    const docentes = await db.listarDocentes();
+    const docentes = await docentesService.listarDocentes();
     res.json(docentes);
   } catch (err) {
     console.error("Error en BD:", err);
@@ -26,12 +26,12 @@ router.post("/", subirFoto("foto", "docentes"), async (req, res) => {
   }
 
   try {
-    if (await db.obtenerDocentePorEmail(datosDocente(req.body).email)) {
+    if (await docentesService.obtenerDocentePorEmail(datosDocente(req.body).email)) {
       borrarSubida(nueva);
       return res.status(400).json({ error: "Ya existe un docente con ese correo" });
     }
 
-    const id_docente = await db.altaDocente({
+    const id_docente = await docentesService.altaDocente({
       ...datosDocente(req.body),
       foto: nueva || IMAGEN_PREDETERMINADA
     });
@@ -57,13 +57,13 @@ router.put("/:id", subirFoto("foto", "docentes"), async (req, res) => {
   }
 
   try {
-    const existente = await db.obtenerDocente(id);
+    const existente = await docentesService.obtenerDocente(id);
     if (!existente) {
       borrarSubida(nueva);
       return res.status(404).json({ error: "Docente no encontrado" });
     }
 
-    const repetido = await db.obtenerDocentePorEmail(datosDocente(req.body).email);
+    const repetido = await docentesService.obtenerDocentePorEmail(datosDocente(req.body).email);
     if (repetido && repetido.id_docente !== id) {
       borrarSubida(nueva);
       return res.status(400).json({ error: "Ya existe un docente con ese correo" });
@@ -72,13 +72,13 @@ router.put("/:id", subirFoto("foto", "docentes"), async (req, res) => {
     if (
       Number(existente.activo) === 1 &&
       Number(req.body.activo) === 0 &&
-      (await db.contarCursosActivosDeDocente(id)) > 0
+      (await docentesService.contarCursosActivosDeDocente(id)) > 0
     ) {
       borrarSubida(nueva);
       return res.status(400).json({ error: "No se puede desactivar el docente porque tiene cursos asociados. Reasigna o elimina sus cursos antes de desactivarlo" });
     }
 
-    await db.modificarDocente(id, {
+    await docentesService.modificarDocente(id, {
       ...datosDocente(req.body),
       foto: nueva || existente.foto
     });
@@ -106,15 +106,15 @@ router.patch("/:id", async (req, res) => {
   }
 
   try {
-    const existente = await db.obtenerDocente(id);
+    const existente = await docentesService.obtenerDocente(id);
     if (!existente) {
       return res.status(404).json({ error: "Docente no encontrado" });
     }
-    if ((await db.contarCursosActivosDeDocente(id)) > 0) {
+    if ((await docentesService.contarCursosActivosDeDocente(id)) > 0) {
       return res.status(400).json({ error: "No se puede eliminar el docente porque tiene cursos asociados. Reasigna o elimina sus cursos antes de eliminarlo" });
     }
 
-    await db.desactivarDocente(id);
+    await docentesService.desactivarDocente(id);
     return res.json({ id_docente: id, activo: 0 });
   } catch (err) {
     console.error("Error en BD:", err);

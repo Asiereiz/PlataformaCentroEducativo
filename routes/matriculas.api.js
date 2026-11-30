@@ -1,5 +1,7 @@
 import { Router } from "express";
-import * as db from "../db/mariadb.js";
+import * as cursosService from "../services/cursos.service.js";
+import * as matriculasService from "../services/matriculas.service.js";
+import * as usuariosService from "../services/usuarios.service.js";
 
 const router = Router();
 
@@ -19,7 +21,7 @@ router.get("/", async (req, res) => {
   }
 
   try {
-    const matriculas = await db.listarMatriculas({
+    const matriculas = await matriculasService.listarMatriculas({
       usuario: usuario !== undefined ? Number(usuario) : undefined,
       curso: curso !== undefined ? Number(curso) : undefined,
       estado
@@ -44,7 +46,7 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ error: incumple });
     }
 
-    const id_matricula = await db.altaMatricula(matricula);
+    const id_matricula = await matriculasService.altaMatricula(matricula);
     return res.status(201).json({ id_matricula });
   } catch (err) {
     console.error("Error en BD:", err);
@@ -61,7 +63,7 @@ router.put("/:id", async (req, res) => {
 
   const matricula = datosMatricula(req.body);
   try {
-    if (!(await db.obtenerMatricula(id))) {
+    if (!(await matriculasService.obtenerMatricula(id))) {
       return res.status(404).json({ error: "Matrícula no encontrada" });
     }
 
@@ -70,7 +72,7 @@ router.put("/:id", async (req, res) => {
       return res.status(400).json({ error: incumple });
     }
 
-    await db.modificarMatricula(id, matricula);
+    await matriculasService.modificarMatricula(id, matricula);
     return res.json({ id_matricula: id });
   } catch (err) {
     console.error("Error en BD:", err);
@@ -88,11 +90,11 @@ router.patch("/:id", async (req, res) => {
   }
 
   try {
-    if (!(await db.obtenerMatricula(id))) {
+    if (!(await matriculasService.obtenerMatricula(id))) {
       return res.status(404).json({ error: "Matrícula no encontrada" });
     }
 
-    await db.cancelarMatricula(id);
+    await matriculasService.cancelarMatricula(id);
     return res.json({ id_matricula: id, estado: "cancelada" });
   } catch (err) {
     console.error("Error en BD:", err);
@@ -143,12 +145,12 @@ function datosMatricula(datos) {
 }
 
 async function comprobarReglas(matricula, idActual = 0) {
-  const usuario = await db.obtenerUsuario(matricula.id_usuario);
+  const usuario = await usuariosService.obtenerUsuario(matricula.id_usuario);
   if (!usuario) {
     return "Selecciona un alumno válido.";
   }
 
-  const curso = await db.obtenerCurso(matricula.id_curso);
+  const curso = await cursosService.obtenerCurso(matricula.id_curso);
   if (!curso) {
     return "Selecciona un curso válido.";
   }
@@ -161,11 +163,11 @@ async function comprobarReglas(matricula, idActual = 0) {
     return "Selecciona un curso activo.";
   }
 
-  if (await db.existeMatriculaActiva(matricula.id_usuario, matricula.id_curso, idActual)) {
+  if (await matriculasService.existeMatriculaActiva(matricula.id_usuario, matricula.id_curso, idActual)) {
     return "Este usuario ya está matriculado en este curso.";
   }
 
-  const ocupadas = await db.contarMatriculasActivas(matricula.id_curso, idActual);
+  const ocupadas = await matriculasService.contarMatriculasActivas(matricula.id_curso, idActual);
   if (ocupadas >= Number(curso.plazas)) {
     return "El curso ya ha alcanzado el número máximo de plazas.";
   }

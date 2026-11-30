@@ -1,5 +1,5 @@
 import { Router } from "express";
-import * as db from "../db/mariadb.js";
+import * as aulasService from "../services/aulas.service.js";
 
 const router = Router();
 
@@ -7,7 +7,7 @@ const ESTADOS = ["activa", "inactiva"];
 
 router.get("/", async (req, res) => {
   try {
-    const aulas = await db.listarAulas();
+    const aulas = await aulasService.listarAulas();
     res.json(aulas);
   } catch (err) {
     console.error("Error en BD:", err);
@@ -22,7 +22,7 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    const id_aula = await db.altaAula(datosAula(req.body));
+    const id_aula = await aulasService.altaAula(datosAula(req.body));
     return res.status(201).json({ id_aula });
   } catch (err) {
     console.error("Error en BD:", err);
@@ -38,11 +38,11 @@ router.put("/:id", async (req, res) => {
   }
 
   try {
-    if (!(await db.obtenerAula(id))) {
+    if (!(await aulasService.obtenerAula(id))) {
       return res.status(404).json({ error: "Aula no encontrada" });
     }
 
-    await db.modificarAula(id, datosAula(req.body));
+    await aulasService.modificarAula(id, datosAula(req.body));
     return res.json({ id_aula: id });
   } catch (err) {
     console.error("Error en BD:", err);
@@ -60,14 +60,14 @@ router.patch("/:id", async (req, res) => {
   }
 
   try {
-    if (!(await db.obtenerAula(id))) {
+    if (!(await aulasService.obtenerAula(id))) {
       return res.status(404).json({ error: "Aula no encontrada" });
     }
-    if ((await db.contarCursosActivosEnAula(id)) > 0) {
+    if ((await aulasService.contarCursosActivosEnAula(id)) > 0) {
       return res.status(400).json({ error: "No se puede eliminar el aula porque está asignada a un curso activo" });
     }
 
-    await db.desactivarAula(id);
+    await aulasService.desactivarAula(id);
     return res.json({ id_aula: id, estado: "inactiva" });
   } catch (err) {
     console.error("Error en BD:", err);
