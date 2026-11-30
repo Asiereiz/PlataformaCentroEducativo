@@ -2,17 +2,42 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSelect();
 });
 
+const DATOS_USER = "datos_usuarios";
+const DATOS_CURSOS = "datos_cursos";
+const DATOS_AULAS = "datos_aulas";
+const DATOS_DOCENTES = "datos_docentes";
+const DATOS_MATRICULAS = "datos_matriculas";
+const FOTOGRAFIA_PREDETERMINADA = "../img/usuario-predeterminado.jpg";
+const IMAGEN_CURSO_PREDETERMINADA = "../img/curso-ucm.png";
 let promesaCursosApi;
 let promesaDocentesApi;
-let promesaUsuariosApi;
-let promesaAulasApi;
 
 function updateSelect() {
-    actualizarSelectoresUsuarios();
-    actualizarSelectoresAulas();
+    const aulas = leerDatos(DATOS_AULAS);
+    const matriculas = leerDatos(DATOS_MATRICULAS);
+    const usuarios = leerDatos(DATOS_USER);
+
+    actualizarOpciones("id_mod_aula", aulas, "nombre");
+    actualizarOpciones("id_del_aula", aulas, "nombre");
+    actualizarOpciones("id_info_aula", aulas, "nombre");
+    actualizarOpciones("id_mod_mat", matriculas, "alumno");
+    actualizarOpciones("id_del_mat", matriculas, "alumno");
+    actualizarOpciones("id_mod_user", usuarios, "Nombre");
+    actualizarOpciones("id_del_user", usuarios, "Nombre");
+    actualizarOpciones("id_info_user", usuarios, "Nombre");
+    actualizarOpciones("aula_alta_curso", aulas.filter(aula => aula.estado === "activo"), "nombre", "Selecciona un aula");
+    actualizarOpciones("aula_mod_curso", aulas.filter(aula => aula.estado === "activo"), "nombre", "Selecciona un aula");
+    
+
+    const alumnos = usuarios.filter(usuario =>
+        usuario.rol === "alumno" ||
+        (!usuario.rol && usuario.Correo !== "admin@centroeducativo.com")
+    );
+    actualizarOpciones("alumno_alta_mat", alumnos, "Nombre", "Selecciona un alumno");
+    actualizarOpciones("alumno_mod_mat", alumnos, "Nombre", "Selecciona un alumno");
+    actualizarOpciones("alumno_info_mat", alumnos, "Nombre", "Selecciona un alumno");
     actualizarSelectoresCursos();
     actualizarSelectoresDocentes();
-    actualizarSelectoresMatriculas();
 }
 
 function obtenerCursosApi() {
@@ -46,73 +71,6 @@ function obtenerCursosApi() {
   return promesaCursosApi;
 }
 
-async function peticionApi(url, metodo = "GET", cuerpo) {
-  const opciones = { method: metodo };
-  if (cuerpo !== undefined) {
-    opciones.headers = { "Content-Type": "application/json" };
-    opciones.body = JSON.stringify(cuerpo);
-  }
-
-  const respuesta = await fetch(url, opciones);
-  const resultado = await respuesta.json();
-  if (!respuesta.ok) {
-    throw new Error(resultado.error || `La petición terminó con HTTP ${respuesta.status}.`);
-  }
-  return resultado;
-}
-
-async function obtenerMatriculasApi(filtros = {}) {
-  const parametros = new URLSearchParams(filtros).toString();
-  const filas = await peticionApi("/api/matriculas" + (parametros ? "?" + parametros : ""));
-  return filas.map(matricula => ({
-    ...matricula,
-    id: matricula.id_matricula,
-    etiqueta: `${matricula.nombre_alumno} · ${matricula.nombre_curso}`
-  }));
-}
-
-function obtenerUsuariosApi() {
-  if (!promesaUsuariosApi) {
-    promesaUsuariosApi = peticionApi("/api/usuarios")
-      .then(filas => filas.map(usuario => ({ ...usuario, id: usuario.id_usuario })))
-      .catch(error => {
-        promesaUsuariosApi = null;
-        throw error;
-      });
-  }
-
-  return promesaUsuariosApi;
-}
-
-async function actualizarSelectoresMatriculas() {
-  const selectoresMatriculas = ["id_mod_mat", "id_del_mat"];
-  const selectoresAlumnos = ["alumno_alta_mat", "alumno_mod_mat", "alumno_info_mat"];
-  const todos = [...selectoresMatriculas, ...selectoresAlumnos];
-
-  if (!todos.some(id => document.getElementById(id))) {
-    return;
-  }
-
-  try {
-    const [matriculas, usuarios] = await Promise.all([
-      obtenerMatriculasApi(),
-      obtenerUsuariosApi()
-    ]);
-    const alumnos = usuarios.filter(usuario => usuario.rol === "alumno");
-
-    selectoresMatriculas.forEach(id => actualizarOpciones(id, matriculas, "etiqueta"));
-    selectoresAlumnos.forEach(id => actualizarOpciones(id, alumnos, "nombre", "Selecciona un alumno"));
-  } catch (error) {
-    console.error("No se pudieron cargar las matrículas ni los alumnos.", error);
-    todos.forEach(id => {
-      const select = document.getElementById(id);
-      if (select) {
-        select.innerHTML = '<option value="">No se pudieron cargar los datos</option>';
-      }
-    });
-  }
-}
-
 function obtenerDocentesApi() {
   if (!promesaDocentesApi) {
     promesaDocentesApi = fetch("/api/docentes")
@@ -137,69 +95,10 @@ function obtenerDocentesApi() {
   return promesaDocentesApi;
 }
 
-async function actualizarSelectoresUsuarios() {
-  const selectores = ["id_mod_user", "id_del_user", "id_info_user"];
-
-  if (!selectores.some(id => document.getElementById(id))) {
-    return;
-  }
-
-  try {
-    const usuarios = await obtenerUsuariosApi();
-    selectores.forEach(id => actualizarOpciones(id, usuarios, "nombre"));
-  } catch (error) {
-    console.error("No se pudieron cargar los usuarios para los selectores.", error);
-    selectores.forEach(id => {
-      const select = document.getElementById(id);
-      if (select) {
-        select.innerHTML = '<option value="">No se pudieron cargar los usuarios</option>';
-      }
-    });
-  }
-}
-
-function obtenerAulasApi() {
-  if (!promesaAulasApi) {
-    promesaAulasApi = peticionApi("/api/aulas")
-      .then(filas => filas.map(aula => ({ ...aula, id: aula.id_aula })))
-      .catch(error => {
-        promesaAulasApi = null;
-        throw error;
-      });
-  }
-
-  return promesaAulasApi;
-}
-
-async function actualizarSelectoresAulas() {
-  const selectoresGestion = ["id_mod_aula", "id_del_aula", "id_info_aula"];
-  const selectoresCursos = ["aula_alta_curso", "aula_mod_curso"];
-  const todos = [...selectoresGestion, ...selectoresCursos];
-
-  if (!todos.some(id => document.getElementById(id))) {
-    return;
-  }
-
-  try {
-    const aulas = await obtenerAulasApi();
-    const activas = aulas.filter(aula => aula.estado === "activa");
-
-    selectoresGestion.forEach(id => actualizarOpciones(id, aulas, "nombre"));
-    selectoresCursos.forEach(id => actualizarOpciones(id, activas, "nombre", "Selecciona un aula"));
-  } catch (error) {
-    console.error("No se pudieron cargar las aulas para los selectores.", error);
-    todos.forEach(id => {
-      const select = document.getElementById(id);
-      if (select) {
-        select.innerHTML = '<option value="">No se pudieron cargar las aulas</option>';
-      }
-    });
-  }
-}
-
 async function actualizarSelectoresDocentes() {
   const selectores = ["id_mod_doc", "id_del_doc", "id_info_doc", "docente_alta_curso", "docente_mod_curso"];
 
+  // Si la página no tiene ninguno de estos selectores, no hace falta pedir los docentes
   if (!selectores.some(id => document.getElementById(id))) {
     return;
   }
@@ -260,14 +159,28 @@ function actualizarOpciones(id, datos, campo, texto = "Selecciona un ID") {
   });
 }
 
-function rutaImagen(imagen) {
-  if (typeof imagen !== "string") {
-    return "";
+function leerImagen(input) {
+  const archivo = input.files[0];
+  if (!archivo) {
+    return Promise.resolve("");
   }
-  if (imagen.startsWith("data:image/") || imagen.startsWith("/")) {
-    return imagen;
+
+  if (!archivo.type.startsWith("image/")) {
+    return Promise.reject(new Error("El archivo seleccionado no es una imagen."));
   }
-  return "/" + imagen.replace(/^(\.\.\/)+/, "");
+
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => {
+      if (typeof lector.result === "string") {
+        resolve(lector.result);
+      } else {
+        reject(new Error("No se pudo leer el contenido de la imagen."));
+      }
+    };
+    lector.onerror = () => reject(lector.error || new Error("Error al leer la imagen."));
+    lector.readAsDataURL(archivo);
+  });
 }
 
 function agregarImagen(tarjeta, fuenteImagen, textoAlternativo) {
@@ -276,7 +189,7 @@ function agregarImagen(tarjeta, fuenteImagen, textoAlternativo) {
   }
 
   const imagen = document.createElement("img");
-  imagen.src = rutaImagen(fuenteImagen);
+  imagen.src = fuenteImagen;
   imagen.alt = textoAlternativo;
   imagen.loading = "lazy";
   imagen.className = "imagen-tarjeta";
@@ -284,7 +197,23 @@ function agregarImagen(tarjeta, fuenteImagen, textoAlternativo) {
 }
 
 function esImagenValida(imagen) {
-  const ruta = rutaImagen(imagen);
-  return ruta.startsWith("data:image/") ||
-    /^\/img\/(?:(?:cursos|docentes|aulas|alumnos)\/)?[\w.-]+\.(?:png|jpe?g|webp|gif)$/i.test(ruta);
+  return typeof imagen === "string" && (
+    imagen.startsWith("data:image/") ||
+    /^\/(?:uploads|img)\/[\w.-]+\.(?:png|jpe?g|webp|gif)$/i.test(imagen) ||
+    /^\.\.\/img\/[\w.-]+\.(?:png|jpe?g|webp|gif)$/i.test(imagen)
+  );
+}
+
+function guardarDatosConImagen(clave, datos) {
+  try {
+    guardarDatos(clave, datos);
+    return true;
+  } catch (error) {
+    if (error && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED")) {
+      alert("No se pudieron guardar los datos porque se ha alcanzado el espacio disponible. Prueba con una imagen de menor tamaño.");
+      return false;
+    }
+
+    throw error;
+  }
 }

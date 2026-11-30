@@ -50,14 +50,14 @@ function datosCursoFormulario(sufijo, inputFoto) {
   datos.append("nombre", document.getElementById(`nombre_${sufijo}`).value.trim());
   datos.append("descripcion", document.getElementById(`descripcion_${sufijo}`).value.trim());
   datos.append("docente", document.getElementById(`docente_${sufijo}`).value);
-  datos.append("aula", document.getElementById(`aula_${sufijo}`).value.trim());
+  datos.append("aula", document.getElementById(`aula_${sufijo}`).value);
   datos.append("fecha_inicio", document.getElementById(`fecha_inicio_${sufijo}`).value);
   datos.append("fecha_fin", document.getElementById(`fecha_finalizacion_${sufijo}`).value);
   datos.append("horario", document.getElementById(`horario_${sufijo}`).value.trim());
   datos.append("max_plazas", document.getElementById(`max_plazas_${sufijo}`).value);
   datos.append("estado", document.getElementById(`estado_${sufijo}`).value);
-  if (inputFoto && inputFoto.files[0]) {
-    datos.append("foto", inputFoto.files[0]);
+  if (inputFoto.files[0]) {
+    datos.append("foto", inputFoto.files[0]);   // el archivo tal cual, sin convertirlo
   }
   return datos;
 }
@@ -65,12 +65,11 @@ function datosCursoFormulario(sufijo, inputFoto) {
 async function enviarCurso(url, metodo, cuerpo) {
   const opciones = { method: metodo };
   if (cuerpo instanceof FormData) {
-    opciones.body = cuerpo;
+    opciones.body = cuerpo;                      // sin Content-Type: el navegador lo pone solo
   } else {
     opciones.headers = { "Content-Type": "application/json" };
-    opciones.body = JSON.stringify(cuerpo);
+    opciones.body = JSON.stringify(cuerpo);      // para el PATCH de desactivar
   }
-
   const respuesta = await fetch(url, opciones);
   const resultado = await respuesta.json();
   if (!respuesta.ok) {
@@ -101,8 +100,7 @@ async function altaCurso(event) {
   }
 }
 
-
-async function modCurso(event){
+async function modCurso(event) {
   event.preventDefault();
 
   const idMod = document.getElementById("id_mod_curso").value;
@@ -408,4 +406,4 @@ async function mostrarHistorial() {
     listado.textContent = "No hay cursos en el historial.";
     return;
   }
-}
+}
