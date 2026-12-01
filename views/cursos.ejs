@@ -1,0 +1,32 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera", { pagina: "cursos", migas: [{ texto: "Cursos", enlace: "/cursos.html" }] }) %>
+
+        <main class="main_cursos">
+
+            <section id="catalogo">
+                <h3>Catálogo de cursos</h3>
+                <div id="lista_cursos"></div>
+            </section>
+
+            <section id="buscar_cursos">
+                <h3>Buscar cursos</h3>
+                <label for="busqueda_curso">Nombre:</label>
+                <input type="search" id="busqueda_curso" placeholder="Escribe para buscar">
+                <div id="resultados_busqueda" aria-live="polite"></div>
+            </section>
+
+            <section id="info_curso">
+                <h3>Información del curso</h3>
+                <label for="detalles_curso">Nombre:</label>
+                <input type="search" id="detalles_curso" placeholder="Escribe para buscar">
+                <div id="detalles_busqueda" aria-live="polite"></div>
+            </section>
+            
+            <section id="historial">
+                <h3>Historial</h3>
+                <div id="historial_cursos"></div>
+            </section>
+
+        </main>
+
+<%- include("partials/pie", { contacto: "enlace", scripts: ["cursos.js"] }) %>

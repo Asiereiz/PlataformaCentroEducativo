@@ -564,14 +564,16 @@ body.contraste #quienessomos > h3{
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
 }
 
-#ver_mis_matriculas article{
+#ver_mis_matriculas article,
+#historial_matriculas article{
     border: 1px solid #d5d9e2;
     border-radius: 8px;
     margin-bottom: 12px;
     padding: 12px 16px;
 }
 
-body.oscuro #ver_mis_matriculas article{
+body.oscuro #ver_mis_matriculas article,
+body.oscuro #historial_matriculas article{
     border-color: #77778c;
 }
 

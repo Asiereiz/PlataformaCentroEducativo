@@ -1,0 +1,7 @@
+<nav id="migapan">
+                <a href="<%= inicio %>">Inicio</a>
+                <% migas.forEach(miga => { %>
+                <span>&nbsp;&gt;&nbsp;</span>
+                <a href="<%= miga.enlace %>"><%= miga.texto %></a>
+                <% }); %>
+            </nav>

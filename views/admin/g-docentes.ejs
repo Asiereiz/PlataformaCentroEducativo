@@ -1,0 +1,71 @@
+<%- include("../partials/head") %>
+<%- include("../partials/cabecera-admin", { pagina: "g-docentes", migas: [{ texto: "Gestionar docentes", enlace: "/admin/g-docentes.html" }] }) %>
+
+        <main class="gestion">
+
+            <section class="alta">
+                <form action="#" method="post" id="alta_doc">
+                    <legend>Alta</legend>
+                        <label for="nombre_alta_doc">Nombre completo: <input type="text" id="nombre_alta_doc" name="Nombre" required placeholder="Inserta nombre y apellidos"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="correo_alta_doc">Correo electrónico: <input type="email" id="correo_alta_doc" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="especialidad_alta_doc">Especialidad: <input type="text" id="especialidad_alta_doc" name="Especialidad" required placeholder="Inserta tu especialidad"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="telefono_alta_doc">Teléfono: <input type="tel" id="telefono_alta_doc" name="Telefono" required placeholder="Inserta tu teléfono"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="foto_alta_doc">Fotografía: <input type="file" id="foto_alta_doc" name="Fotografia" accept="image/*" placeholder="Inserta tu fotografía"> Opcional: se usará la fotografía predeterminada si no eliges una. &nbsp;&nbsp;&nbsp;</label>
+                        <label for="estado_alta_doc">Estado: <select id="estado_alta_doc" name="estado" required>
+                                    <option value="" selected disabled>Selecciona un estado</option>
+                                    <option value="activo">Activo</option>
+                                    <option value="inactivo">Inactivo</option>
+                                </select>
+                            </label>
+                        <button type="submit"> Registrar</button>
+                </form>
+            </section> 
+            
+            <section class="mod">
+                <form action="#" method="post" id="mod_doc">
+                    <legend>Modificar</legend>
+                        <label for="id_mod_doc">Identificador: <select id="id_mod_doc" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <label for="nombre_mod_doc">Nombre completo: <input type="text" id="nombre_mod_doc" name="Nombre" required placeholder="Inserta nombre y apellidos"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="correo_mod_doc">Correo electrónico: <input type="email" id="correo_mod_doc" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="especialidad_mod_doc">Especialidad: <input type="text" id="especialidad_mod_doc" name="Especialidad" required placeholder="Inserta tu especialidad"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="telefono_mod_doc">Teléfono: <input type="tel" id="telefono_mod_doc" name="Telefono" required placeholder="Inserta tu teléfono"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="foto_mod_doc">Fotografía: <input type="file" id="foto_mod_doc" name="Fotografia" accept="image/*" placeholder="Inserta tu fotografía"> Opcional: si no eliges otra, se conserva la fotografía actual. &nbsp;&nbsp;&nbsp;</label>
+                        <label for="estado_mod_doc">Estado: <select id="estado_mod_doc" name="estado" required>
+                                    <option value="" selected disabled>Selecciona un estado</option>
+                                    <option value="activo">Activo</option>
+                                    <option value="inactivo">Inactivo</option>
+                                </select>
+                        </label>
+                        <button type="submit"> Modificar</button>
+                </form>
+            </section>
+
+            <section class="del">
+                <form action="#" method="post" id="del_doc">
+                    <legend>Eliminar</legend>
+                        <label for="id_del_doc">Identificador: <select id="id_del_doc" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <button type="submit"> Eliminar</button>
+                </form>
+            </section>
+
+            <section class="info">
+                <form action="#" method="post" id="info_doc">
+                    <legend>Consulta</legend>
+                        <label for="id_info_doc">Identificador: <select id="id_info_doc" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <button type="submit"> Consultar</button>
+                </form>
+                <ul id="listado_doc"></ul>
+            </section>
+
+        </main>
+
+<%- include("../partials/pie", { contacto: "enlace", scripts: ["docentes.js"] }) %>

@@ -1,0 +1,11 @@
+<%- include("../partials/head") %>
+<%- include("../partials/cabecera-admin", { pagina: "dashboard", migas: [{ texto: "Indicadores y estadísticas", enlace: "/admin/dashboard.html" }] }) %>
+
+        <main>
+
+            <h3 class="titulo-icono"><img src="../img/icono_estadisticas.png" alt="" width="64" height="43"><span>Indicadores y estadísticas</span></h3>
+            <div id="estadisticas"></div>        
+
+        </main>
+
+<%- include("../partials/pie", { contacto: "enlace", scripts: ["estadisticas.js"] }) %>

@@ -1,0 +1,24 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera", { pagina: "accesibilidad", migas: [{ texto: "Accesibilidad", enlace: "/accesibilidad.html" }] }) %>
+
+        <main>
+            <div id="config">
+                <label for="modoPantalla">Seleccionar Tema:   
+                    <select id="modoPantalla">
+                        <option value="claro">Modo claro</option>
+                        <option value="oscuro">Modo oscuro</option>
+                        <option value="contraste">Modo contraste</option>
+                    </select>
+                </label>
+                
+                <label for="sizeLetra">Seleccionar tamaño de letra:   
+                    <select id="sizeLetra">
+                        <option value="small">Pequeño</option>
+                        <option value="medium">Mediano</option>
+                        <option value="large">Grande</option>
+                    </select>
+                </label>
+            </div>
+        </main>
+
+<%- include("partials/pie", { contacto: "enlace", scripts: [] }) %>

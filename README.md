@@ -17,7 +17,7 @@ npm.cmd start
 
 Abre `http://localhost:3000`. La ruta principal redirige a `index.html`; la página consulta `/api/estado` mediante Fetch y muestra el mensaje recibido en JSON.
 
-Las páginas HTML están en `views` (incluidas las páginas de administración en `views/admin`). Los recursos estáticos, como CSS, JavaScript e imágenes, están en `public`.
+Las páginas son plantillas EJS y están en `views` (incluidas las páginas de administración en `views/admin`); `routes/paginas.js` las muestra en sus mismas URLs (por ejemplo, `/cursos.html`). Las partes que se repiten en todas las páginas (cabecera, menú y pie) están en `views/partials` y cada página las incluye con `include`. Los recursos estáticos, como CSS, JavaScript e imágenes, están en `public`.
 
 Las rutas no encontradas muestran un error 404. Los errores internos muestran un error 500; las respuestas de `/api` se envían en JSON y los errores internos se registran en la consola del servidor.
 

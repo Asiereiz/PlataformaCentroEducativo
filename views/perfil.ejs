@@ -1,0 +1,33 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera", { pagina: "perfil", migas: [{ texto: "Perfil", enlace: "/perfil.html" }] }) %>
+
+        <main>
+
+            <div id="perfil-contenido">
+                <section>
+                    <h3>Mi perfil</h3>
+                    <div id="miperfil"></div>
+                </section>
+                <section>
+                    <h3>Editar información</h3>
+                    <div id="editarPerfil">
+                        <form id="editProfile">
+                            <label for="nombre_editar">Nombre:</label>
+                            <input type="text" id="nombre_editar" name="nombre" required placeholder="Tu nombre">
+                            <label for="apellidos_editar">Apellidos:</label>
+                            <input type="text" id="apellidos_editar" name="apellidos" required placeholder="Tus apellidos">
+                            <label for="telefono_editar">Teléfono:</label>
+                            <input type="tel" id="telefono_editar" name="telefono" pattern="[0-9]{9}" title="Introduce un teléfono de 9 dígitos" placeholder="Tu teléfono">
+                            <label for="contraseña_editar">Nueva contraseña:</label>
+                            <input type="password" id="contraseña_editar" name="contraseña" minlength="8" autocomplete="new-password" placeholder="Déjala vacía para no cambiarla">
+                            <label for="confirmarContraseña_editar">Confirmar nueva contraseña:</label>
+                            <input type="password" id="confirmarContraseña_editar" name="confirmarContraseña" minlength="8" autocomplete="new-password" placeholder="Confirma la nueva contraseña">
+                            <button type="submit">Guardar cambios</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+            
+        </main>
+
+<%- include("partials/pie", { contacto: "enlace", scripts: ["perfil.js"] }) %>

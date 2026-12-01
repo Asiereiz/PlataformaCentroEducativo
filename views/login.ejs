@@ -1,0 +1,19 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera-inicio", { pagina: "login", migas: [{ texto: "Iniciar sesión", enlace: "/login.html" }] }) %>
+
+        <main>
+            <section id="loggear">
+                <img class="logo-formulario" src="/img/logo.png" alt="CFORMA, Centro de Formación" width="380" height="127">
+                <form id="formlogin" action="#" method="post">
+                    <legend>Datos personales</legend>
+                    <fieldset>
+                        <label for="Correo">Correo electrónico: <input type="email" id="Correo" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="Contraseña">Contraseña: <input type="password" id="Contraseña" name="Contraseña" required placeholder="Inserta tu contraseña"> &nbsp;&nbsp;&nbsp;</label>
+                        <button type="submit"> Iniciar sesión</button>
+                        <p>¿No tienes cuenta? <a class="registrate" href="registro.html">Regístrate</a></p>
+                    </fieldset>
+                </form>
+            </section>
+        </main>
+
+<%- include("partials/pie", { contacto: "sesion", scripts: [] }) %>

@@ -1,0 +1,79 @@
+<%- include("../partials/head") %>
+<%- include("../partials/cabecera-admin", { pagina: "g-usuarios", migas: [{ texto: "Gestionar usuarios", enlace: "/admin/g-usuarios.html" }] }) %>
+
+        <main class="gestion">
+
+            <section class="alta">
+                <form action="#" method="post" id="alta_user">
+                    <legend>Alta</legend>
+                        <label for="nombre_alta_user">Nombre completo: <input type="text" id="nombre_alta_user" name="Nombre" required placeholder="Inserta el nombre completo"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="correo_alta_user">Correo electrónico: <input type="email" id="correo_alta_user" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="contraseña_alta_user">Contraseña: <input type="password" id="contraseña_alta_user" name="Contraseña" required minlength="8" placeholder="Mínimo 8 caracteres"></label>
+                        <label for="rol_alta_user">Rol: <select id="rol_alta_user" name="rol" required>
+                                    <option value="" selected disabled>Selecciona un rol</option>
+                                    <option value="alumno">Alumno</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                        </label>
+                        <label for="estado_alta_user">Estado: <select id="estado_alta_user" name="estado" required>
+                                    <option value="" selected disabled>Selecciona un estado</option>
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                        </label>
+                        <button type="submit"> Registrar</button>
+                </form>
+            </section> 
+            
+            <section class="mod">
+                <form action="#" method="post" id="mod_user">
+                    <legend>Modificar</legend>
+                        <label for="id_mod_user">Identificador: <select id="id_mod_user" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <label for="nombre_mod_user">Nombre completo: <input type="text" id="nombre_mod_user" name="Nombre" required placeholder="Inserta el nombre completo"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="correo_mod_user">Correo electrónico: <input type="email" id="correo_mod_user" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="contraseña_mod_user">Contraseña: <input type="password" id="contraseña_mod_user" name="Contraseña" minlength="8" placeholder="Déjala vacía para no cambiarla"></label>
+                        <label for="rol_mod_user">Rol: <select id="rol_mod_user" name="rol" required>
+                                    <option value="" selected disabled>Selecciona un rol</option>
+                                    <option value="alumno">Alumno</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                        </label>
+                        <label for="estado_mod_user">Estado: <select id="estado_mod_user" name="estado" required>
+                                    <option value="" selected disabled>Selecciona un estado</option>
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                        </label>
+                        <button type="submit"> Modificar</button>
+                </form>
+            </section>
+
+            <section class="del">
+                <form action="#" method="post" id="del_user">
+                    <legend>Eliminar</legend>
+                        <label for="id_del_user">Identificador: <select id="id_del_user" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <button type="submit"> Eliminar</button>
+                </form>
+            </section>
+
+            <section class="info">
+                <form action="#" method="post" id="info_user">
+                    <legend>Consulta</legend>
+                        <label for="id_info_user">Identificador: <select id="id_info_user" name="id" required>
+                            <option value=""> Selecciona un ID </option> &nbsp;&nbsp;&nbsp;
+                            </select>
+                        </label>
+                        <button type="submit"> Consultar</button>
+                </form>
+                <ul id="listado_user"></ul>
+            </section>                                
+
+        </main>
+
+<%- include("../partials/pie", { contacto: "enlace", scripts: ["usuarios.js"] }) %>

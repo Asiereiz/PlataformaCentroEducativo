@@ -1,0 +1,9 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera", { pagina: "aulas", migas: [{ texto: "Aulas", enlace: "/aulas.html" }] }) %>
+
+        <main class="main_aulas">
+            <h3>Aulas</h3>
+            <div id="lista_aulas"></div>
+        </main>
+
+<%- include("partials/pie", { contacto: "enlace", scripts: ["aulas.js"] }) %>

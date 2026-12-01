@@ -175,25 +175,28 @@ async function infoMat(event) {
 async function mostrarMatriculas(){
   const contenedor = document.getElementById("ver_mis_matriculas");
   const select = document.getElementById("cancelarmat_select");
+  const historial = document.getElementById("historial_matriculas");
 
-  if (!contenedor && !select) {
+  if (!contenedor && !select && !historial) {
     return;
   }
 
   const idUsuario = sessionStorage.getItem("idUsuario");
-  let listado = [];
+  let todas = [];
   let mensaje = "No tienes matrículas.";
 
   if (!idUsuario) {
     mensaje = "No se encontró el usuario. Cierra sesión y vuelve a iniciar sesión.";
   } else {
     try {
-      listado = await obtenerMatriculasApi({ usuario: idUsuario, estado: "activa" });
+      todas = await obtenerMatriculasApi({ usuario: idUsuario });
     } catch (error) {
       console.error("No se pudieron cargar las matrículas.", error);
       mensaje = "No se pudieron cargar tus matrículas. Inténtalo de nuevo más tarde.";
     }
   }
+
+  const listado = todas.filter(matricula => matricula.estado === "activa");
 
   if (contenedor) {
     contenedor.innerHTML = "";
@@ -238,6 +241,34 @@ async function mostrarMatriculas(){
       opcion.textContent = matricula.nombre_curso;
       select.appendChild(opcion);
     });
+  }
+
+  if (historial) {
+    historial.innerHTML = "";
+
+    if (todas.length > 0) {
+      [...todas]
+        .sort((a, b) => String(b.fecha_matricula).localeCompare(String(a.fecha_matricula)) || b.id_matricula - a.id_matricula)
+        .forEach(matricula => {
+          const tarjeta = document.createElement("article");
+
+          const nombre = document.createElement("p");
+          nombre.textContent = `Curso: ${matricula.nombre_curso}`;
+          tarjeta.appendChild(nombre);
+
+          const fecha = document.createElement("p");
+          fecha.textContent = `Fecha de matrícula: ${soloFecha(matricula.fecha_matricula) || "No disponible"}`;
+          tarjeta.appendChild(fecha);
+
+          const estado = document.createElement("p");
+          estado.textContent = `Estado: ${matricula.estado === "activa" ? "Activa" : "Cancelada"}`;
+          tarjeta.appendChild(estado);
+
+          historial.appendChild(tarjeta);
+        });
+    } else {
+      historial.textContent = mensaje;
+    }
   }
 }
 

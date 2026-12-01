@@ -7,6 +7,7 @@ import docentesRouter from "./routes/docentes.api.js";
 import usuariosRouter from "./routes/usuarios.api.js";
 import matriculasRouter from "./routes/matriculas.api.js";
 import aulasRouter from "./routes/aulas.api.js";
+import paginasRouter from "./routes/paginas.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +15,9 @@ const app = express();
 const PORT = 3000;
 const PUBLIC_DIR = path.join(__dirname, "public");
 const VIEWS_DIR = path.join(__dirname, "views");
+
+app.set("view engine", "ejs");
+app.set("views", VIEWS_DIR);
 
 app.use(express.json());
 
@@ -29,7 +33,7 @@ app.get("/", (req, res) => {
 });
 
 app.use(express.static(PUBLIC_DIR));
-app.use(express.static(VIEWS_DIR));
+app.use(paginasRouter);
 
 app.use((req, res) => {
   const esRutaApi = req.path === "/api" || req.path.startsWith("/api/");

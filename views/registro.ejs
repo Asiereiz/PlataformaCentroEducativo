@@ -1,0 +1,22 @@
+<%- include("partials/head") %>
+<%- include("partials/cabecera-inicio", { pagina: "registro", migas: [{ texto: "Registrarme", enlace: "/registro.html" }] }) %>
+
+        <main>
+            <section id="loggear">
+                <img class="logo-formulario" src="/img/logo.png" alt="CFORMA, Centro de Formación" width="380" height="127">
+                <form id="formregistro" action="#" method="post">
+                    <legend>Datos personales</legend>
+                    <fieldset>
+                        <label for="Nombre">Nombre: <input type="text" id="Nombre" name="Nombre" required placeholder="Inserta tu nombre"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="Primer_apellido">Primer apellido: <input type="text" id="Primer_apellido" name="Primer_apellido" required placeholder="Inserta tu primer apellido"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="Segundo_apellido">Segundo apellido: <input type="text" id="Segundo_apellido" name="Segundo_apellido" required placeholder="Inserta tu segundo apellido"></label>
+                        <label for="Correo">Correo electrónico: <input type="email" id="Correo" name="Correo" required placeholder="Inserta tu correo electrónico"></label>
+                        <label for="Contraseña">Contraseña: <input type="password" id="Contraseña" name="Contraseña" required placeholder="Inserta tu contraseña"> &nbsp;&nbsp;&nbsp;</label>
+                        <label for="Confirmar_contraseña">Confirmar contraseña: <input type="password" id="Confirmar_contraseña" name="Confirmar_contraseña" required placeholder="Confirma tu contraseña"></label>
+                        <button type="submit"> Registrarme</button>
+                    </fieldset>
+                </form>
+            </section>
+        </main>
+
+<%- include("partials/pie", { contacto: "sesion", scripts: [] }) %>

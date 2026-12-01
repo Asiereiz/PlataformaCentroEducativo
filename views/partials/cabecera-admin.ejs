@@ -1,0 +1,32 @@
+        <%
+            const paginas = [
+                ["g-cursos", "Gestionar cursos"],
+                ["g-docentes", "Gestionar docentes"],
+                ["g-aulas", "Gestionar aulas"],
+                ["g-usuarios", "Gestionar usuarios"],
+                ["g-matriculas", "Gestionar matrículas"],
+                ["importar", "Importar fichero JSON"],
+                ["dashboard", "Indicadores y estadísticas"]
+            ];
+        %>
+        <header>
+            <h1><a class="enlace-logo" href="/portal.html" tabindex="-1" aria-hidden="true"><img class="logo-cabecera" src="/img/logo-mini.png" alt="" width="40" height="39"></a><a class="titulo" href="/portal.html">CFORMA</a>
+                <span class="estado-sesion sesionAdmin" hidden>Sesión como administrador</span>
+                <span class="estado-sesion sesionAlumno" hidden>Sesión como alumno</span>
+            </h1>
+
+            <nav>
+                <ul>
+                    <li><a href="/portal.html">Inicio</a></li>
+                    <% paginas.filter(p => p[0] !== pagina).forEach(([destino, texto]) => { %>
+                    <li><a href="/admin/<%= destino %>.html"><%= texto %></a></li>
+                    <% }); %>
+                </ul>
+            </nav>
+
+            <a class="logout" href="/index.html">Cerrar sesión</a>
+
+            <%- include("migapan", { inicio: "/portal.html", migas }) %>
+
+        </header>
+
