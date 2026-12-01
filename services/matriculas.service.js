@@ -74,6 +74,10 @@ function cancelarMatricula(id) {
   return query("UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ?", [id]);
 }
 
+function reactivarMatricula(id) {
+  return query("UPDATE matriculas SET estado = 'activa' WHERE id_matricula = ?", [id]);
+}
+
 export {
-  listarMatriculas, obtenerMatricula, contarMatriculasActivas, existeMatriculaActiva, altaMatricula, modificarMatricula, cancelarMatricula
+  listarMatriculas, obtenerMatricula, contarMatriculasActivas, existeMatriculaActiva, altaMatricula, modificarMatricula, cancelarMatricula, reactivarMatricula
 };

@@ -241,8 +241,7 @@ nav li a:hover{
 }
 
 .logout:hover{
-    background-color:#4e3838;
-    color: rgb(185, 185, 185);
+    text-decoration: underline;
 }
 
 #migapan{
@@ -700,6 +699,10 @@ button{
     min-height: 44px;
     font-family: inherit;
     font-size: 1rem;
+}
+
+button.boton-detalles{
+    margin-left: 8px;
 }
 
 legend{

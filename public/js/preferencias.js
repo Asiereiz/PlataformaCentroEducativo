@@ -81,3 +81,5 @@ function aplicarPreferencias() {
     selectTamLetra.value = tamfuente;
   }
 }
+
+aplicarPreferencias();

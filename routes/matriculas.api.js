@@ -85,13 +85,32 @@ router.patch("/:id", async (req, res) => {
   if (validarId(id)) {
     return res.status(400).json({ error: validarId(id) });
   }
-  if (!req.body || req.body.estado !== "cancelada") {
-    return res.status(400).json({ error: "El estado de la matrícula debe ser cancelada" });
+  if (!req.body || !ESTADOS.includes(req.body.estado)) {
+    return res.status(400).json({ error: "El estado de la matrícula debe ser activa o cancelada" });
   }
 
   try {
-    if (!(await matriculasService.obtenerMatricula(id))) {
+    const existente = await matriculasService.obtenerMatricula(id);
+    if (!existente) {
       return res.status(404).json({ error: "Matrícula no encontrada" });
+    }
+
+    if (req.body.estado === "activa") {
+      if (existente.estado === "activa") {
+        return res.status(400).json({ error: "La matrícula ya está activa" });
+      }
+
+      const incumple = await comprobarReglas({
+        id_usuario: existente.id_usuario,
+        id_curso: existente.id_curso,
+        estado: "activa"
+      }, id);
+      if (incumple) {
+        return res.status(400).json({ error: incumple });
+      }
+
+      await matriculasService.reactivarMatricula(id);
+      return res.json({ id_matricula: id, estado: "activa" });
     }
 
     await matriculasService.cancelarMatricula(id);

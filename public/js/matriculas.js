@@ -264,6 +264,14 @@ async function mostrarMatriculas(){
           estado.textContent = `Estado: ${matricula.estado === "activa" ? "Activa" : "Cancelada"}`;
           tarjeta.appendChild(estado);
 
+          if (matricula.estado === "cancelada") {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.textContent = "Reactivar matrícula";
+            boton.addEventListener("click", () => reactivarMatricula(matricula));
+            tarjeta.appendChild(boton);
+          }
+
           historial.appendChild(tarjeta);
         });
     } else {
@@ -307,6 +315,21 @@ async function matricularme(event){
   } catch (error) {
     console.error("No se pudo realizar la matrícula.", error);
     alert(error.message);
+  }
+}
+
+async function reactivarMatricula(matricula){
+  if (!confirm(`¿Seguro que quieres reactivar tu matrícula en ${matricula.nombre_curso}?`)) {
+    return;
+  }
+
+  try {
+    await peticionApi(`/api/matriculas/${encodeURIComponent(matricula.id_matricula)}`, "PATCH", { estado: "activa" });
+    await mostrarMatriculas();
+    alert("Matrícula reactivada correctamente.");
+  } catch (error) {
+    console.error("No se pudo reactivar la matrícula.", error);
+    alert(`No se pudo reactivar la matrícula: ${error.message}`);
   }
 }
 

@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     mostrarSesion();
     saludo();
+    comprobarSesion();
 
     const registro = document.getElementById("formregistro");
     if(registro){
@@ -19,13 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.querySelectorAll(".logout").forEach(enlace => {
-        enlace.addEventListener("click", () => {
-        sessionStorage.removeItem("tipoUsuario");
-        sessionStorage.removeItem("loggeado");
-        sessionStorage.removeItem("usuarioActual");
-        sessionStorage.removeItem("correoActual");
-        sessionStorage.removeItem("idUsuario");
-        });
+        enlace.addEventListener("click", cerrarSesion);
     });
 
     const btnInicio = document.getElementById("botonInicio");
@@ -141,13 +136,41 @@ function mostrarSesion() {
   }
 }
 
-function cerrarSesion(){
+function limpiarSesion() {
   sessionStorage.removeItem("tipoUsuario");
   sessionStorage.removeItem("loggeado");
   sessionStorage.removeItem("usuarioActual");
   sessionStorage.removeItem("correoActual");
   sessionStorage.removeItem("idUsuario");
-  window.location.href = "index.html";
+}
+
+async function cerrarSesion(event){
+  event.preventDefault();
+
+  try {
+    await fetch("/api/usuarios/logout", { method: "POST" });
+  } catch (error) {
+    console.error("No se pudo cerrar la sesión en el servidor.", error);
+  }
+
+  limpiarSesion();
+  window.location.href = "/index.html";
+}
+
+async function comprobarSesion() {
+  if (sessionStorage.getItem("loggeado") !== "true") {
+    return;
+  }
+
+  try {
+    const respuesta = await fetch("/api/usuarios/sesion");
+    if (respuesta.status === 401) {
+      limpiarSesion();
+      window.location.reload();
+    }
+  } catch (error) {
+    console.error("No se pudo comprobar la sesión.", error);
+  }
 }
 
 function irAlInicio(event) {

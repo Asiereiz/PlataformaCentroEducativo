@@ -257,6 +257,82 @@ async function matricularseEnCurso(curso) {
   }
 }
 
+function crearTarjetaCurso(curso) {
+  const tarjeta = document.createElement("article");
+  agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
+
+  const nombre = document.createElement("h4");
+  nombre.textContent = curso.nombre;
+  tarjeta.appendChild(nombre);
+
+  const descripcion = document.createElement("p");
+  descripcion.textContent = `Descripción: ${curso.descripcion || ""}`;
+  tarjeta.appendChild(descripcion);
+
+  return tarjeta;
+}
+
+function agregarBotonDetalles(tarjeta, curso) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-detalles";
+  boton.textContent = "Detalles";
+  boton.setAttribute("aria-label", `Ver detalles del curso ${curso.nombre}`);
+  boton.addEventListener("click", () => mostrarDetalleDeCurso(curso));
+  tarjeta.appendChild(boton);
+}
+
+async function obtenerNombreDocente(idDocente) {
+  try {
+    const docente = (await obtenerDocentesApi()).find(d => String(d.id) === String(idDocente));
+    return docente ? docente.nombre : idDocente;
+  } catch (error) {
+    return idDocente;
+  }
+}
+
+async function crearTarjetaDetalle(curso) {
+  const tarjeta = document.createElement("article");
+  agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
+
+  const nombre = document.createElement("h4");
+  nombre.textContent = curso.nombre;
+  tarjeta.appendChild(nombre);
+
+  const detalles = [
+    `Descripción: ${curso.descripcion}`,
+    `Docente: ${await obtenerNombreDocente(curso.docente)}`,
+    `Fecha de inicio: ${curso.fecha_inicio}`,
+    `Fecha de finalización: ${curso.fecha_fin}`,
+    `Horario: ${curso.horario}`,
+    `Plazas máximas: ${curso.max_plazas}`
+  ];
+
+  detalles.forEach(detalle => {
+    const parrafo = document.createElement("p");
+    parrafo.textContent = detalle;
+    tarjeta.appendChild(parrafo);
+  });
+
+  agregarBotonMatricula(tarjeta, curso);
+  return tarjeta;
+}
+
+async function mostrarDetalleDeCurso(curso) {
+  const listado = document.getElementById("detalles_busqueda");
+  if (!listado) {
+    return;
+  }
+
+  const campo = document.getElementById("detalles_curso");
+  if (campo) {
+    campo.value = "";
+  }
+
+  listado.replaceChildren(await crearTarjetaDetalle(curso));
+  document.getElementById("info_curso").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 async function mostrarCatalogo() {
   const listado = document.getElementById("lista_cursos");
   if (!listado) {
@@ -282,28 +358,9 @@ async function mostrarCatalogo() {
   }
 
   cursos.forEach(curso => {
-    const tarjeta = document.createElement("article");
-    agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
-    const nombre = document.createElement("h4");
-    nombre.textContent = curso.nombre;
-    tarjeta.appendChild(nombre);
-
-    const detalles = [
-      `Descripción: ${curso.descripcion}`,
-      `Docente: ${curso.docente}`,
-      `Fecha de inicio: ${curso.fecha_inicio}`,
-      `Fecha de finalización: ${curso.fecha_fin}`,
-      `Horario: ${curso.horario}`,
-      `Plazas máximas: ${curso.max_plazas}`
-    ];
-
-    detalles.forEach(detalle => {
-      const parrafo = document.createElement("p");
-      parrafo.textContent = detalle;
-      tarjeta.appendChild(parrafo);
-    });
-
+    const tarjeta = crearTarjetaCurso(curso);
     agregarBotonMatricula(tarjeta, curso);
+    agregarBotonDetalles(tarjeta, curso);
     listado.appendChild(tarjeta);
   });
 }
@@ -333,20 +390,13 @@ async function buscarCursos() {
     return;
   }
 
-  cursos.forEach(curso => {
-    const tarjeta = document.createElement("article");
-    agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
-    const nombre = document.createElement("h4");
-    nombre.textContent = curso.nombre;
-    tarjeta.appendChild(nombre);
-
-    const descripcion = document.createElement("p");
-    descripcion.textContent = `Descripción: ${curso.descripcion || ""}`;
-    tarjeta.appendChild(descripcion);
-
+  const tarjetas = cursos.map(curso => {
+    const tarjeta = crearTarjetaCurso(curso);
     agregarBotonMatricula(tarjeta, curso);
-    listado.appendChild(tarjeta);
+    agregarBotonDetalles(tarjeta, curso);
+    return tarjeta;
   });
+  listado.replaceChildren(...tarjetas);
 }
 
 async function mostrarDetallesCurso() {
@@ -369,39 +419,13 @@ async function mostrarDetallesCurso() {
     return;
   }
 
-  if (cursos.length > 0) {
-    cursos.forEach(curso => {
-      const tarjeta = document.createElement("article");
-      agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
-      const nombre = document.createElement("h4");
-      nombre.textContent = curso.nombre;
-      tarjeta.appendChild(nombre);
-
-      const detalles = [
-        `Descripción: ${curso.descripcion}`,
-        `Docente: ${curso.docente}`,
-        `Fecha de inicio: ${curso.fecha_inicio}`,
-        `Fecha de finalización: ${curso.fecha_fin}`,
-        `Horario: ${curso.horario}`,
-        `Plazas máximas: ${curso.max_plazas}`
-      ];
-
-      detalles.forEach(detalle => {
-        const parrafo = document.createElement("p");
-        parrafo.textContent = detalle;
-        tarjeta.appendChild(parrafo);
-      });
-
-      agregarBotonMatricula(tarjeta, curso);
-      listado.appendChild(tarjeta);
-    });
-  } else {
-    listado.innerHTML = "No se ha encontrado el curso.";
+  if (cursos.length === 0) {
+    listado.textContent = "No se ha encontrado el curso.";
     return;
   }
 
-
-
+  const tarjetas = await Promise.all(cursos.map(crearTarjetaDetalle));
+  listado.replaceChildren(...tarjetas);
 }
 
 async function mostrarHistorial() {
@@ -419,35 +443,10 @@ async function mostrarHistorial() {
     return;
   }
 
-  listado.innerHTML = "";
-
-  if (cursos.length > 0) {
-    cursos.forEach(curso => {
-    const tarjeta = document.createElement("article");
-    agregarImagen(tarjeta, curso.foto, `Imagen del curso ${curso.nombre}`);
-    const nombre = document.createElement("h4");
-    nombre.textContent = curso.nombre;
-    tarjeta.appendChild(nombre);
-
-    const detalles = [
-      `Descripción: ${curso.descripcion}`,
-      `Docente: ${curso.docente}`,
-      `Fecha de inicio: ${curso.fecha_inicio}`,
-      `Fecha de finalización: ${curso.fecha_fin}`,
-      `Horario: ${curso.horario}`,
-      `Plazas máximas: ${curso.max_plazas}`
-    ];
-
-    detalles.forEach(detalle => {
-      const parrafo = document.createElement("p");
-      parrafo.textContent = detalle;
-      tarjeta.appendChild(parrafo);
-    });
-
-    listado.appendChild(tarjeta);
-  });
-  }else{
+  if (cursos.length === 0) {
     listado.textContent = "No hay cursos en el historial.";
     return;
   }
-}
+
+  listado.replaceChildren(...cursos.map(crearTarjetaCurso));
+}

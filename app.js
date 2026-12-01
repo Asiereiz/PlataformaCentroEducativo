@@ -1,4 +1,5 @@
 import express from "express";
+import session from "express-session";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import estadoRouter from "./routes/estados.api.js";
@@ -20,6 +21,13 @@ app.set("view engine", "ejs");
 app.set("views", VIEWS_DIR);
 
 app.use(express.json());
+
+app.use(session({
+  secret: process.env.SESSION_SECRET || "centro-educativo",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: "lax", maxAge: 2 * 60 * 60 * 1000 }
+}));
 
 app.use("/api", estadoRouter);
 app.use("/api/cursos", cursosRouter);

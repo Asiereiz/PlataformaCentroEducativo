@@ -20,8 +20,8 @@ router.post("/", async (req, res) => {
       nombre: String(req.body.nombre).trim(),
       email,
       password: String(req.body.password),
-      rol: req.body.rol || "alumno",
-      activo: leerActivo(req.body.activo)
+      rol: esAdmin(req) ? req.body.rol || "alumno" : "alumno",
+      activo: esAdmin(req) ? leerActivo(req.body.activo) : undefined
     });
     return res.status(201).json({ id_usuario });
   } catch (err) {
@@ -51,16 +51,39 @@ router.post("/login", async (req, res) => {
       return res.status(403).json({ error: "Tu cuenta está inactiva. Por favor, contacta con el administrador." });
     }
 
-    return res.json({
+    const datos = {
       id_usuario: usuario.id_usuario,
       nombre: usuario.nombre,
       email: usuario.email,
       rol: usuario.rol
+    };
+
+    req.session.regenerate(errorSesion => {
+      if (errorSesion) {
+        console.error("Error de sesión:", errorSesion);
+        return res.status(500).json({ error: "Error interno del servidor" });
+      }
+      req.session.usuario = datos;
+      return res.json(datos);
     });
   } catch (err) {
     console.error("Error en BD:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
+});
+
+router.get("/sesion", (req, res) => {
+  if (!req.session.usuario) {
+    return res.status(401).json({ error: "No has iniciado sesión" });
+  }
+  return res.json(req.session.usuario);
+});
+
+router.post("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    res.json({ ok: true });
+  });
 });
 
 router.get("/", async (req, res) => {
@@ -166,6 +189,10 @@ router.patch("/:id", async (req, res) => {
 });
 
 export default router;
+
+function esAdmin(req) {
+  return req.session.usuario?.rol === "admin";
+}
 
 function validarId(id) {
   if (!Number.isSafeInteger(id) || id < 1) {
